@@ -156,14 +156,18 @@ func Eval(node ast.Node, env *object.Environment) object.Object {
 		return evalPrefixExpression(node.Operator, right, node.Line())
 	case *ast.InfixExpression:
 		left := Eval(node.Left, env)
-		right := Eval(node.Right, env)
 		if isError(left) {
 			return left
 		}
-		if isError(right) {
-			return right
+		if node.Operator != "&&" && node.Operator != "||" {
+			right := Eval(node.Right, env)
+			if isError(right) {
+				return right
+			}
+			return utils.EvalInfixExpression(node.Operator, left, right, node.Line(), TRUE, FALSE, NULL)
+		} else {
+			return evalBooleanOperatorInfixExpression(node.Operator, left, node.Right, node.Line(), env)
 		}
-		return utils.EvalInfixExpression(node.Operator, left, right, node.Line(), TRUE, FALSE, NULL)
 	case *ast.BlockStatement:
 		return evalBlockStatement(node, env, env.InFor)
 	case *ast.IfExpression:
@@ -391,6 +395,36 @@ func Eval(node ast.Node, env *object.Environment) object.Object {
 		return evalSliceExpression(left, firstInd, secondInd, node.Line())
 	}
 	return nil
+}
+
+func evalBooleanOperatorInfixExpression(operator string, left object.Object, right ast.Node, line int, env *object.Environment) object.Object {
+	switch operator {
+	case "&&":
+		// This stops it from evaluating further conditions since sometimes further conditions in a for loop rely on the first being true when using and &&
+		if !isTruthy(left) {
+			return nativeBoolToBooleanObject(false)
+		}
+		r := Eval(right, env)
+		if isError(r) {
+			return r
+		}
+		return nativeBoolToBooleanObject(isTruthy(left) && isTruthy(r))
+	case "||":
+		if isTruthy(left) {
+			return nativeBoolToBooleanObject(true)
+		}
+		r := Eval(right, env)
+		if isError(r) {
+			return r
+		}
+		return nativeBoolToBooleanObject(isTruthy(left) || isTruthy(r))
+	default:
+		r := Eval(right, env)
+		if isError(r) {
+			return r
+		}
+		return newError("Unknown operator '%s' in: %s %s %s - line=%d", operator, left.Type(), operator, r.Type(), line)
+	}
 }
 
 func evalIndexAssignExpression(left, index, value object.Object, line int) object.Object {

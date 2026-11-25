@@ -134,26 +134,25 @@ var builtins = map[string]*object.Builtin{
 		},
 	},
 	"push": {
-		// Currently, push updates the array as well as returning it
+		// push returns new array but doesnt change original array
 		Fn: func(args ...object.Object) object.Object {
-			if len(args) != 2 {
+			if len(args) < 2 {
 				return wna(2, len(args), "push(")
 			}
+
 			if args[0].Type() != object.ARRAY_OBJ {
 				return newError("'push' requires array object as first arguemnt. got=%s", args[0].Type())
 			}
 
 			arr := args[0].(*object.Array)
 			newArr := make([]object.Object, len(arr.Elements))
+
 			copy(newArr, arr.Elements)
-			if args[1].Type() == object.SPREAD_OBJ {
-				spread := args[1].(*object.Spread)
-				for _, el := range spread.Elements {
-					newArr = append(newArr, el)
-				}
-			} else {
-				newArr = append(newArr, args[1])
+
+			for _, arg := range args[1:] {
+				newArr = append(newArr, arg)
 			}
+
 			return &object.Array{Elements: newArr}
 		},
 	},

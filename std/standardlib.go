@@ -47,6 +47,7 @@ var packages map[string]string = map[string]string{
 	"math":     "math.bolt",
 	"fs":       "fs.bolt",
 	"os":       "os.bolt",
+	"arrays":   "arrays.bolt",
 	"strings":  "strings.bolt",
 	"testing":  "testing.bolt",
 	"time":     "time.bolt",

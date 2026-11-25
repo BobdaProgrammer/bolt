@@ -13,6 +13,12 @@ var (
 	FALSE = &object.Boolean{Value: false}
 )
 
+func isError(obj object.Object) bool {
+	if obj != nil {
+		return obj.Type() == object.ERROR_OBJ
+	}
+	return false
+}
 func isTruthy(obj object.Object) bool {
 	switch obj {
 	case NULL:
@@ -36,17 +42,11 @@ func newError(format string, a ...interface{}) *object.Error {
 }
 func EvalInfixExpression(operator string, left, right object.Object, line int, tr, fa *object.Boolean, nu *object.Null) object.Object {
 	TRUE, FALSE, NULL = tr, fa, nu
-	if left == nil || right == nil {
-		if left == nil {
-			return newError("Unknown left side of infix expression: nil - line=%d", line)
-		}
-		if right == nil {
-			return newError("Unknown right side of infix expression: nil - line=%d", line)
-		}
+	if left == nil {
+		return newError("Unknown left side of infix expression: nil - line=%d", line)
 	}
-
-	if operator == "&&" || operator == "||" {
-		return evalBooleanOperatorInfixExpression(operator, left, right, line)
+	if right == nil {
+		return newError("Unknown right side of infix expression: nil - line=%d", line)
 	}
 
 	switch {
@@ -132,16 +132,6 @@ func evalStringInfixExpression(operator string, left, right object.Object, line 
 	}
 }
 
-func evalBooleanOperatorInfixExpression(operator string, left, right object.Object, line int) object.Object {
-	switch operator {
-	case "&&":
-		return nativeBoolToBooleanObject(isTruthy(left) && isTruthy(right))
-	case "||":
-		return nativeBoolToBooleanObject(isTruthy(left) || isTruthy(right))
-	default:
-		return newError("Unknown operator '%s' in: %s %s %s - line=%d", operator, left.Type(), operator, right.Type(), line)
-	}
-}
 func evalBooleanInfixExpression(operator string, left, right object.Object, line int) object.Object {
 	switch operator {
 	case "==":

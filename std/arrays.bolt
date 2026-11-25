@@ -1,0 +1,45 @@
+pub let index = fn(arr, el){
+    for i, e = range arr{
+        if typeof(e) == typeof(el) && e == el{
+            return i
+        }
+    }
+
+    return -1
+}
+
+pub let lastIndex = fn(arr, el){
+    let x = len(arr)-1
+    for x >= 0{
+        if typeof(el) == typeof(arr[x]) && el == arr[x]{
+            return x
+        }
+        x+=1
+    }
+    return -1
+}
+
+pub let reverse = fn(old){
+    let arr = copy(old)
+
+    let left = 0
+    let right = len(arr)-1
+    let temp = ""
+
+    for left < right{
+        temp = arr[left]
+        arr[left] = arr[right]
+        arr[right] = temp
+
+        left += 1
+        right -= 1
+    }
+    return arr
+}
+
+pub let insert = fn(arr, el, ind){
+    if ind >= 0 && ind <= len(arr){
+        return push(arr[0:ind], ...push([el], ...arr[ind:len(arr)]))
+    }
+    return arr
+}
