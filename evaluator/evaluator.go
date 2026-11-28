@@ -892,6 +892,7 @@ func applyFunction(fn object.Object, args []object.Object, line int, methodValue
 func extendFunctionEnv(fn *object.Function, args []object.Object) *object.Environment {
 	env := object.NewEnclosedEnvironment(fn.Env, false, fn.Env.IsStd, object.FUNCTIONENV)
 	for paramIdx, param := range fn.Parameters {
+		// TODO: figure out references here
 		env.Set(param.Value, args[paramIdx])
 	}
 

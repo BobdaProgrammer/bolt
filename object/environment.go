@@ -26,7 +26,7 @@ func NewEnclosedEnvironment(outer *Environment, InFor bool, IsStd bool, et EnvTy
 }
 
 func NewEnvironment(InFor bool, IsStd bool, et EnvType) *Environment {
-	s := make(map[string]Object)
+	s := make(map[string]*Cell)
 	e := &Environment{store: s, outer: nil, Type: et, Exports: make(map[string]Object), Exporting: false, IsStd: IsStd, Defers: []ast.Expression{}}
 	if InFor {
 		e.InFor = true
@@ -36,8 +36,12 @@ func NewEnvironment(InFor bool, IsStd bool, et EnvType) *Environment {
 	return e
 }
 
+type Cell struct {
+	Value Object
+}
+
 type Environment struct {
-	store     map[string]Object
+	store     map[string]*Cell
 	outer     *Environment
 	Type      EnvType
 	InFor     bool
@@ -49,10 +53,28 @@ type Environment struct {
 
 func (e *Environment) Get(name string) (Object, bool) {
 	obj, ok := e.store[name]
+
 	if !ok && e.outer != nil {
-		obj, ok = e.outer.Get(name)
+		return e.outer.Get(name)
 	}
-	return obj, ok
+
+	if ok {
+		return obj.Value, ok
+	}
+	return nil, false
+}
+
+func (e *Environment) GetCell(name string) (*Cell, bool) {
+	obj, ok := e.store[name]
+
+	if !ok && e.outer != nil {
+		return e.outer.GetCell(name)
+	}
+
+	if ok {
+		return obj, ok
+	}
+	return nil, false
 }
 
 func (e *Environment) AssignSet(name string, val Object) Object {
@@ -62,12 +84,20 @@ func (e *Environment) AssignSet(name string, val Object) Object {
 	if _, ok := e.store[name]; !ok {
 		return e.outer.AssignSet(name, val)
 	} else {
-		e.store[name] = val
+		e.store[name] = &Cell{Value: val}
 	}
 	return val
 }
 
 func (e *Environment) Set(name string, val Object) Object {
+	if name == "_" {
+		return val
+	}
+	e.store[name] = &Cell{Value: val}
+	return val
+}
+
+func (e *Environment) SetCell(name string, val *Cell) *Cell {
 	if name == "_" {
 		return val
 	}

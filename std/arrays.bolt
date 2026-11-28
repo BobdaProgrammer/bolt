@@ -1,3 +1,4 @@
+// index will return the first index that a specific element in an array is found. If not found it returns -1
 pub let index = fn(arr, el){
     for i, e = range arr{
         if typeof(e) == typeof(el) && e == el{
@@ -8,6 +9,7 @@ pub let index = fn(arr, el){
     return -1
 }
 
+// last index will return the last index that a specific element in an array is found. If not found it returns -1
 pub let lastIndex = fn(arr, el){
     let x = len(arr)-1
     for x >= 0{
@@ -19,6 +21,28 @@ pub let lastIndex = fn(arr, el){
     return -1
 }
 
+// contains will return true if an element is in an array or false if it is not
+pub let contains = fn(arr, el){
+    for _, e = range arr{
+        if e == el{
+            return true
+        }
+    }    
+    return false
+}
+
+// count returns the number of ocurrances of an element there is in an array
+pub let count = fn(arr, el){
+    let count = 0
+    for _, e = range arr{
+        if e == el{
+            count+=1
+        }
+    }
+    return count
+}
+
+// reverse will return the array given reversed
 pub let reverse = fn(old){
     let arr = copy(old)
 
@@ -37,9 +61,130 @@ pub let reverse = fn(old){
     return arr
 }
 
+// insert will insert an element at a specific index in an array and return the new array
 pub let insert = fn(arr, el, ind){
     if ind >= 0 && ind <= len(arr){
         return push(arr[0:ind], ...push([el], ...arr[ind:len(arr)]))
     }
     return arr
+}
+
+// pop removes the last item in an array and returns the new array and item
+pub let pop = fn(arr){
+    if typeof(arr) != "ARRAY"{
+        return null, null
+    }
+    if len(arr) < 1{
+        return null, null
+    }
+    let item = arr[len(arr)-1]
+    arr = arr[0:len(arr)-1]
+    return arr, item
+}
+
+// remove will remove an item from a specific index in the given array and return the new array
+pub let remove = fn(arr, index){
+    if typeof(arr) != "ARRAY" || len(arr) < 1 || index < 0 || index > len(arr)-1{
+        return null
+    }
+
+    arr = push(arr[0:index], ...arr[index+1:len(arr)])
+    return arr
+}
+
+// trimLeft takes an array and a match set and it will trim the left of the array until the current element is not in the match set
+pub let trimLeft = fn(arr, matchset){
+    let start = 0
+    for i = range arr{
+        let found = false
+        for j = range matchset{
+            if matchset[j] == arr[i]{
+                // +1 since we don't want to include the current one we are trimming
+                start = i+1
+                found = true
+            }
+        }
+        if !found{
+            break    
+        }
+    }
+    return arr[start:len(arr)]
+}
+
+// trimRight takes an array and a match set and it will trim the right of the array until the current element is not in the match set
+pub let trimRight = fn(arr, matchset){
+    let end = 0
+    for i = range arr{
+        let ind = len(arr)-(i+1)
+        let found = false
+        for j = range matchset{
+            if matchset[j] == arr[ind]{
+                end = ind
+                found = true
+            }
+        }
+        if !found{
+            break
+        }
+    }
+    return arr[0:end]
+}
+
+// trim takes an array and a match set and it trims both sides of the array. It will trim each side until the element is not in the match set
+pub let trim = fn(arr, matchset){
+    return trimLeft(trimRight(arr, matchset), matchset)
+}
+
+// filter removes any elements from the array that do not yeild a true result from the filtering function given
+pub let filter = fn(arr, filterfn){
+    let newarr = []
+    for _, el = range arr{
+        if filterfn(el) {
+            newarr = push(newarr, el)
+        }
+    }
+    return newarr
+}
+
+// map applies a map function to every element in an array and returns the new mapped array
+pub let map = fn(arr, mapfn){
+    for i = range arr{
+        arr[i] = mapfn(arr[i])
+    }
+    return arr
+}
+
+// reduce has a starting value and it loops through the array, applying a function to each element, the first function call gets the starting value and then the next function call after that gets the result of the first function, meaning the value passed between functions is recursive. reduce then returns the value that is returned by the last function call
+pub let reduce = fn(arr, reducefn, start){
+    let val = copy(start)
+    for _, el = range arr{
+        val = reducefn(val, el)
+    }
+    return val
+}
+
+pub let forEach = fn(arr, fun){
+    for _, el = range arr{
+        fun(el)
+    }
+}
+
+// all returns true if all elements meet a condition (defined by condFn parameter) or false if even a single one does not
+pub let all = fn(arr, condFn){
+    for _, el = range arr{
+        if !condFn(el){
+            return false
+        }
+    }
+    return true
+}
+
+// any returns true if any elements meet a condition (defined by condFn parameter) or false if none meet condition
+pub let any = fn(arr, condFn){
+    for _, el = range arr{
+        if condFn(el){
+            return true
+        }
+    }
+    return false
 }
