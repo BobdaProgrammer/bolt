@@ -37,7 +37,7 @@ func NewEnvironment(InFor bool, IsStd bool, et EnvType) *Environment {
 }
 
 type Cell struct {
-	Value Object
+	Value *Object
 }
 
 type Environment struct {
@@ -59,7 +59,7 @@ func (e *Environment) Get(name string) (Object, bool) {
 	}
 
 	if ok {
-		return obj.Value, ok
+		return *obj.Value, ok
 	}
 	return nil, false
 }
@@ -84,12 +84,20 @@ func (e *Environment) AssignSet(name string, val Object) Object {
 	if _, ok := e.store[name]; !ok {
 		return e.outer.AssignSet(name, val)
 	} else {
-		e.store[name] = &Cell{Value: val}
+		e.store[name] = &Cell{Value: &val}
 	}
 	return val
 }
 
 func (e *Environment) Set(name string, val Object) Object {
+	if name == "_" {
+		return val
+	}
+	e.store[name] = &Cell{Value: &val}
+	return val
+}
+
+func (e *Environment) SetRef(name string, val *Object) *Object {
 	if name == "_" {
 		return val
 	}

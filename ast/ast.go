@@ -351,7 +351,7 @@ func (bs *BlockStatement) String() string {
 type FunctionLiteral struct {
 	LineNum    int
 	Token      token.Token
-	Parameters []*Identifier
+	Parameters []*FunctionParameter
 	Body       *BlockStatement
 }
 
@@ -372,6 +372,25 @@ func (fl *FunctionLiteral) String() string {
 	out.WriteString("{\n    " + strings.Join(strings.Split(fl.Body.String(), "\n"), "\n    ") + "\n}")
 
 	return out.String()
+}
+
+type FunctionParameter struct {
+	LineNum int
+	Token   token.Token
+	Id      *Identifier
+	Ref     bool // Is it a reference? ('&')
+}
+
+func (fp *FunctionParameter) ExpressionNode()      {}
+func (fp *FunctionParameter) Line() int            { return fp.LineNum }
+func (fp *FunctionParameter) TokenLiteral() string { return fp.Token.Literal }
+func (fp *FunctionParameter) String() string {
+	pref := "&"
+	if !fp.Ref {
+		pref = ""
+	}
+
+	return pref + fp.Id.String()
 }
 
 type CallExpression struct {

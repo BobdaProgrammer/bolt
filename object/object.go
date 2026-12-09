@@ -86,7 +86,7 @@ func (e *Error) Inspect() string  { return "ERROR: " + e.Message }
 func (e *Error) Type() ObjectType { return ERROR_OBJ }
 
 type Function struct {
-	Parameters   []*ast.Identifier
+	Parameters   []*ast.FunctionParameter
 	Body         *ast.BlockStatement
 	Env          *Environment
 	StructMethod *StructType

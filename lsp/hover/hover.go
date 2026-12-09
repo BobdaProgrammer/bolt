@@ -15,7 +15,7 @@ func Documentation(n ast.Node, init *analyzer.Initialised, letIdent string, scop
 		doc = "Type: FUNCTION\n\n```bolt\n" + letIdent + " = fn("
 		params := []string{}
 		for _, param := range n.Parameters {
-			params = append(params, param.Value)
+			params = append(params, param.Id.Value)
 		}
 		doc += strings.Join(params, ", ") + ")\n```"
 		if comment, ok := comments[init.Line-1]; ok {

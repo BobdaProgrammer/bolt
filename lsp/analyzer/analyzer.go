@@ -1107,18 +1107,20 @@ func walk(n ast.Node, scope *Scope, scopes *[]*Scope, dependencies *map[string]b
 		runWalk(n.Index, scope, NIL)
 		if leftType == ARRAY {
 			runWalk(n.Left, scope, ARRAY_NAME)
-			if GetInitType(n.Index, scope) != INT {
+			t := GetInitType(n.Index, scope)
+			if t != INT && t != UNKNOWN {
 				*diags = append(*diags, LineDiagnostic{Message: "Cannot use " + n.Index.String() + " as index in index expression. Should be INT, got " + InitTypeToString[GetInitType(n.Index, scope)], Line: n.Index.Line()})
 			}
 		} else if leftType == HASH {
 			runWalk(n.Left, scope, HASH_NAME)
 			indType := GetInitType(n.Index, scope)
-			if indType != STRING && indType != INT && indType != BOOL && indType != ARRAY && indType != HASH && indType != FLOAT {
+			if indType != STRING && indType != INT && indType != BOOL && indType != ARRAY && indType != HASH && indType != FLOAT && indType != UNKNOWN {
 				*diags = append(*diags, LineDiagnostic{Message: "Cannot use " + n.Index.String() + " as index in hash index expression. got " + InitTypeToString[GetInitType(n.Index, scope)], Line: n.Index.Line()})
 			}
 		} else if leftType == STRING {
 			runWalk(n.Left, scope, NIL)
-			if GetInitType(n.Index, scope) != INT {
+			t := GetInitType(n.Index, scope)
+			if t != INT && t != UNKNOWN {
 				*diags = append(*diags, LineDiagnostic{Message: "Cannot use " + n.Index.String() + " as index in string index expression. Should be INT, got " + InitTypeToString[GetInitType(n.Index, scope)], Line: n.Index.Line()})
 			}
 		} else if leftType != UNKNOWN {
@@ -1131,18 +1133,20 @@ func walk(n ast.Node, scope *Scope, scopes *[]*Scope, dependencies *map[string]b
 		runWalk(n.Index, scope, NIL)
 		if GetInitType(n.Left, scope) == ARRAY {
 			runWalk(n.Left, scope, ARRAY_NAME)
-			if GetInitType(n.Index, scope) != INT {
+			t := GetInitType(n.Index, scope)
+			if t != INT && t != UNKNOWN {
 				*diags = append(*diags, LineDiagnostic{Message: "Cannot use " + n.Index.String() + " as index in index assign expression. Should be INT, got " + InitTypeToString[GetInitType(n.Index, scope)], Line: n.Index.Line()})
 			}
 		} else if GetInitType(n.Left, scope) == HASH {
 			runWalk(n.Left, scope, HASH_NAME)
 			indType := GetInitType(n.Index, scope)
-			if indType != STRING && indType != INT && indType != BOOL && indType != ARRAY && indType != HASH && indType != FLOAT {
+			if indType != STRING && indType != INT && indType != BOOL && indType != ARRAY && indType != HASH && indType != FLOAT && indType != UNKNOWN {
 				*diags = append(*diags, LineDiagnostic{Message: "Cannot use " + n.Index.String() + " as index in hash index assign expression. got " + InitTypeToString[GetInitType(n.Index, scope)], Line: n.Index.Line()})
 			}
 		} else if GetInitType(n.Left, scope) == STRING {
 			runWalk(n.Left, scope, NIL)
-			if GetInitType(n.Index, scope) != INT {
+			t := GetInitType(n.Index, scope)
+			if t != INT && t != UNKNOWN {
 				*diags = append(*diags, LineDiagnostic{Message: "Cannot use " + n.Index.String() + " as index in string index assign expression. Should be INT, got " + InitTypeToString[GetInitType(n.Index, scope)], Line: n.Index.Line()})
 			}
 		} else if GetInitType(n.Left, scope) != UNKNOWN {
@@ -1219,7 +1223,7 @@ func walk(n ast.Node, scope *Scope, scopes *[]*Scope, dependencies *map[string]b
 					newscope := NewEnclosedScope(scope, fn.Line())
 					*scopes = append(*scopes, newscope)
 					for _, param := range fn.Parameters {
-						newscope.Vals[param.Value] = &Initialised{
+						newscope.Vals[param.Id.Value] = &Initialised{
 							Line:   n.Line(),
 							Column: getStartColumn(param.Token),
 							Kind:   UNKNOWN,
@@ -1414,7 +1418,7 @@ func walk(n ast.Node, scope *Scope, scopes *[]*Scope, dependencies *map[string]b
 		newscope := NewEnclosedScope(scope, n.Line())
 		*scopes = append(*scopes, newscope)
 		for _, param := range n.Parameters {
-			newscope.Vals[param.Value] = &Initialised{
+			newscope.Vals[param.Id.Value] = &Initialised{
 				Line:   n.Line(),
 				Column: getStartColumn(param.Token),
 				Kind:   UNKNOWN,

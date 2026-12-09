@@ -26,7 +26,9 @@ pub let repeat = fn(str, num){
 
     if num > 0{
         return str * num
-    }else{
+    }else if num == 0{
+        return ""
+    } else{
         return null
     }
 }
@@ -271,7 +273,7 @@ pub let endsWith = fn(str, suffix){
 
 pub let replace = fn(s, old, newval){
     let newstr = ""
-    if typeof(s) == "STRING" && typeof(old) == "STRING" && typeof(newval) == "STRING" && len(old) < len(s){
+    if typeof(s) == "STRING" && typeof(old) == "STRING" && typeof(newval) == "STRING" && len(old) <= len(s){
         newstr = copy(s)
         let ind = indexOf(newstr, old)
         if ind != -1{
@@ -283,7 +285,7 @@ pub let replace = fn(s, old, newval){
 
 pub let replaceAll = fn(s, old, newval){
     let newstr = ""
-    if typeof(s) == "STRING" && typeof(old) == "STRING" && typeof(newval) == "STRING" && len(old) < len(s){
+    if typeof(s) == "STRING" && typeof(old) == "STRING" && typeof(newval) == "STRING" && len(old) <= len(s){
         newstr = copy(s) 
         let res = ""
         let ind = indexOf(newstr, old)

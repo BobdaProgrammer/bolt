@@ -9,6 +9,29 @@ pub let index = fn(arr, el){
     return -1
 }
 
+// indexFn returns the first index of an element in which the given function returns true, given that element
+pub let indexFn = fn(arr, func){
+    for i, e = range arr{
+        if func(e){
+            return i
+        }
+    }    
+    return -1
+}
+
+// lastIndexFn returns the last index of an element in which the given function returns true, given that element
+pub let lastIndexFn = fn(arr, func){
+    let x = len(arr)-1
+    for x >= 0{
+        if func(arr[x]){
+            return x
+        }
+        x-=1
+    }
+    return -1
+}
+
+
 // last index will return the last index that a specific element in an array is found. If not found it returns -1
 pub let lastIndex = fn(arr, el){
     let x = len(arr)-1
@@ -16,7 +39,7 @@ pub let lastIndex = fn(arr, el){
         if typeof(el) == typeof(arr[x]) && el == arr[x]{
             return x
         }
-        x+=1
+        x-=1
     }
     return -1
 }
@@ -187,4 +210,15 @@ pub let any = fn(arr, condFn){
         }
     }
     return false
+}
+
+pub let join = fn(arr, joiner){
+    let res = ""
+    for i, el = range arr{
+        res += string(el)
+        if i != len(arr)-1{
+            res+=joiner
+        }
+    }
+    return res
 }

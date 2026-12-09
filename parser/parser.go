@@ -498,31 +498,41 @@ func (p *Parser) parseCallExpression(function ast.Expression) ast.Expression {
 	return exp
 }
 
-func (p *Parser) parseFunctionParameters() []*ast.Identifier {
-	identifiers := []*ast.Identifier{}
+func (p *Parser) parseFunctionParameters() []*ast.FunctionParameter {
+	parameters := []*ast.FunctionParameter{}
 
 	if p.peekTokenIs(token.RPAREN) {
 		p.nextToken()
-		return identifiers
+		return parameters
 	}
 
 	p.nextToken()
 
-	ident := &ast.Identifier{Token: p.curToken, LineNum: p.curToken.Line, Value: p.curToken.Literal}
-	identifiers = append(identifiers, ident)
+	ref := false
+	if p.curTokenIs(token.REFERENCE) {
+		ref = true
+		p.nextToken()
+	}
+	param := &ast.FunctionParameter{Id: &ast.Identifier{Token: p.curToken, LineNum: p.curToken.Line, Value: p.curToken.Literal}, Ref: ref}
+	parameters = append(parameters, param)
 
 	for p.peekTokenIs(token.COMMA) {
 		p.nextToken()
 		p.nextToken()
-		ident := &ast.Identifier{Token: p.curToken, LineNum: p.curToken.Line, Value: p.curToken.Literal}
-		identifiers = append(identifiers, ident)
+		ref := false
+		if p.curTokenIs(token.REFERENCE) {
+			ref = true
+			p.nextToken()
+		}
+		param := &ast.FunctionParameter{Id: &ast.Identifier{Token: p.curToken, LineNum: p.curToken.Line, Value: p.curToken.Literal}, Ref: ref}
+		parameters = append(parameters, param)
 	}
 
 	if !p.expectPeek(token.RPAREN) {
 		return nil
 	}
 
-	return identifiers
+	return parameters
 }
 
 func (p *Parser) parseFunctionLiteral() ast.Expression {

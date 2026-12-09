@@ -60,6 +60,7 @@ const (
 	MINUS       = "-"
 	BANG        = "!"
 	ELLIPSIS    = "..."
+	REFERENCE   = "&"
 	ASTERISK    = "*"
 	MODULO      = "%"
 	SLASH       = "/"

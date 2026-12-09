@@ -107,7 +107,7 @@ Outer:
 			literal := string(ch) + string(l.ch)
 			tok = token.Token{Type: token.AND, Literal: literal, Line: l.line, Column: l.column}
 		} else {
-			tok = l.newToken(token.ILLEGAL, l.ch)
+			tok = l.newToken(token.REFERENCE, l.ch)
 		}
 	case '|':
 		if l.peekChar() == '|' {
